@@ -1,0 +1,22 @@
+# Node.js dependencies
+node_modules/
+
+# Python virtual environment
+venv/
+env/
+.venv/
+
+# SQLite database and logs
+users.db
+app.log
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+
+# IDE/project settings (optional)
+.vscode/
+.idea/
