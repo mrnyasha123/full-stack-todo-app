@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 import logging
 import jwt
 from passlib.context import CryptContext
@@ -68,8 +68,8 @@ def get_db():
 
 # Pydantic model for request validation
 class User(BaseModel):
-    username: str
-    password: str
+    username: str = Field(..., min_length=1)
+    password: str = Field(..., min_length=1)
 
 # Register endpoint
 @app.post("/register")
@@ -86,6 +86,8 @@ async def register(user: User, db: Session = Depends(get_db)):
         db.commit()
         logger.info(f"User registered: {user.username}")
         return {"message": "User registered successfully"}
+    except HTTPException as http_err:
+        raise http_err
     except Exception as e:
         logger.error(f"Registration error for {user.username}: {str(e)}")
         raise HTTPException(status_code=500, detail="Internal server error")
@@ -95,16 +97,21 @@ async def register(user: User, db: Session = Depends(get_db)):
 async def login(user: User, db: Session = Depends(get_db)):
     try:
         db_user = db.query(UserDB).filter(UserDB.username == user.username).first()
-        if not db_user or not pwd_context.verify(user.password, db_user.hashed_password):
-            logger.error(f"Failed login attempt for user: {user.username}")
+        if not db_user:
+            logger.error(f"Failed login attempt for non-existent user: {user.username}")
+            raise HTTPException(status_code=401, detail="Invalid credentials")
+        if not pwd_context.verify(user.password, db_user.hashed_password):
+            logger.error(f"Failed login attempt for user: {user.username} - wrong password")
             raise HTTPException(status_code=401, detail="Invalid credentials")
         
-        expire = datetime.utcnow() + timedelta(hours=24)  # Mock JWT with 24-hour expiry
+        expire = datetime.utcnow() + timedelta(hours=24)
         token = jwt.encode({"sub": user.username, "exp": expire}, SECRET_KEY, algorithm=ALGORITHM)
         logger.info(f"User logged in: {user.username}")
         return {"token": token}
+    except HTTPException as http_err:
+        raise http_err
     except Exception as e:
-        logger.error(f"Login error for {user.username}: {str(e)}")
+        logger.error(f"Unexpected login error for {user.username}: {str(e)}")
         raise HTTPException(status_code=500, detail="Internal server error")
 
 # Protected endpoint
