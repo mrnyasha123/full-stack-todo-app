@@ -24,13 +24,16 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
       const response = await axios.post(`${API_URL}/login`, {
         username,
         password,
+      }, {
+        headers: { "Content-Type": "application/json" } // Explicitly set header
       });
       const token: string = response.data.token;
       onLogin(token);
       navigate("/protected");
     } catch (err: unknown) {
-      const axiosError = err as { response?: { data?: { detail?: string } } };
-      setError(axiosError.response?.data?.detail || "Invalid credentials.");
+      const axiosError = err as { response?: { status?: number; data?: { detail?: string } } };
+      setError(axiosError.response?.data?.detail || 
+        (axiosError.response?.status === 405 ? "Method not allowed. Use form submission." : "Invalid credentials."));
     } finally {
       setLoading(false);
     }
@@ -39,6 +42,8 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
   return (
     <div className="container">
       <h2 className="title">Login</h2>
+      {loading && <div className="spinner">Logging in...</div>}
+      {error && <p className="error">{error}</p>}
       <form onSubmit={handleSubmit}>
         <input
           type="text"
@@ -60,7 +65,6 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
           {loading ? "Logging in..." : "Login"}
         </button>
       </form>
-      {error && <p className="error">{error}</p>}
     </div>
   );
 };

@@ -6,7 +6,7 @@ import "../styles.css";
 const API_URL = "http://localhost:8000";
 
 interface RegisterProps {
-  onSuccess: () => void;
+  onSuccess: (token: string) => void; // Updated to accept token
 }
 
 const Register: React.FC<RegisterProps> = ({ onSuccess }) => {
@@ -23,16 +23,21 @@ const Register: React.FC<RegisterProps> = ({ onSuccess }) => {
     setError(null);
     setSuccess(null);
     try {
-      await axios.post(`${API_URL}/register`, { username, password });
-      setSuccess("Registration successful! Redirecting to login...");
-      onSuccess();
-      setTimeout(() => navigate("/login"), 2000);
+      const response = await axios.post(`${API_URL}/register`, {
+        username,
+        password,
+      }, {
+        headers: { "Content-Type": "application/json" }
+      });
+      if (response.data.message === "User registered successfully") {
+        setSuccess("Registration successful! Redirecting to login...");
+        // Simulate login flow (in reality, redirect to login and let user log in)
+        setTimeout(() => navigate("/login"), 2000);
+      }
     } catch (err: unknown) {
-      const axiosError = err as { response?: { data?: { detail?: string } } };
-      setError(
-        axiosError.response?.data?.detail ||
-          "An error occurred during registration."
-      );
+      const axiosError = err as { response?: { status?: number; data?: { detail?: string } } };
+      setError(axiosError.response?.data?.detail || 
+        (axiosError.response?.status === 405 ? "Method not allowed. Use form submission." : "Registration failed."));
     } finally {
       setLoading(false);
     }
@@ -41,6 +46,9 @@ const Register: React.FC<RegisterProps> = ({ onSuccess }) => {
   return (
     <div className="container">
       <h2 className="title">Register</h2>
+      {loading && <div className="spinner">Registering...</div>}
+      {error && <p className="error">{error}</p>}
+      {success && <p className="success">{success}</p>}
       <form onSubmit={handleSubmit}>
         <input
           type="text"
@@ -62,8 +70,6 @@ const Register: React.FC<RegisterProps> = ({ onSuccess }) => {
           {loading ? "Registering..." : "Register"}
         </button>
       </form>
-      {error && <p className="error">{error}</p>}
-      {success && <p className="success">{success}</p>}
     </div>
   );
 };

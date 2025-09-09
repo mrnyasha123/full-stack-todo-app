@@ -19,3 +19,18 @@
 2025-09-05 04:01:26,450 - INFO - User logged in: testuser
 2025-09-05 04:01:26,513 - INFO - Protected route accessed by: testuser
 2025-09-05 04:01:26,536 - INFO - Protected route accessed by: testuser
+2025-09-08 18:47:48,389 - ERROR - Registration attempt for existing user: testuser
+2025-09-08 18:54:39,454 - INFO - User registered: testuser1
+2025-09-09 03:52:30,948 - INFO - User logged in: testuser
+2025-09-09 03:52:30,989 - INFO - Protected route accessed by: testuser
+2025-09-09 03:52:30,994 - INFO - Protected route accessed by: testuser
+2025-09-09 04:59:45,616 - WARNING - (trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "C:\Users\Nyasha Mushininga\Documents\full-stack-todo-app\backend\venv\Lib\site-packages\passlib\handlers\bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+2025-09-09 04:59:46,148 - INFO - User registered: testuser3
+2025-09-09 04:59:54,335 - INFO - User logged in: testuser3
+2025-09-09 04:59:54,382 - INFO - Protected route accessed by: testuser3
+2025-09-09 04:59:54,389 - INFO - Protected route accessed by: testuser3
